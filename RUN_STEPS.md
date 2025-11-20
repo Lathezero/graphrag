@@ -88,4 +88,44 @@ graphrag query --root .\christmas --method global --query "What happens on Chris
 - `docs/query/overview.md`
 - `docs/prompt_tuning/auto_prompt_tuning.md`
 
-—— 本文档由助手自动生成，覆盖到当前仓库根目录 `RUN_STEPS.md`。
+## 使用脚本进行批量查询（interactive_query.py）
+
+在完成安装与索引后，除了使用 CLI（`graphrag query`），你也可以使用仓库内的脚本 `scripts/interactive_query.py` 进行批量或交互查询。脚本已统一为单一 `asyncio` 事件循环，避免 LiteLLM 日志线程导致的事件循环冲突。
+
+### 前提条件
+- 已在当前仓库根执行 `pip install -e .` 完成源码安装。
+- 已按需在 `christmas/.env` 配置可用的 LLM 与 Embeddings（OpenAI/Azure OpenAI 或本地/远程服务）。
+- 已运行 `graphrag index --root .\christmas` 完成索引。
+
+### 创建问题文件（示例）
+在 `christmas/input/` 下准备一个 `questions.txt`（UTF-8 编码），每行一个问题：
+
+```text
+What happens on Christmas Eve?
+Who are the key characters and events?
+What traditions are described in the story?
+How does the story resolve conflicts?
+What themes are emphasized throughout?
+```
+
+### 批量查询示例
+- Global 方法（默认）：
+  ```powershell
+  python scripts/interactive_query.py --root .\christmas --method global --file .\christmas\input\questions.txt
+  ```
+- 启用流式输出（逐字生成）：
+  ```powershell
+  python scripts/interactive_query.py --root .\christmas --method global --file .\christmas\input\questions.txt --streaming
+  ```
+- 增加详细日志：
+  ```powershell
+  python scripts/interactive_query.py --root .\christmas --method global --file .\christmas\input\questions.txt --verbose
+  ```
+- 其他方法：`local`、`drift`、`basic` 皆可替换 `--method`。
+
+### 交互查询示例
+```powershell
+python scripts/interactive_query.py --root .\christmas --method basic
+```
+进入交互后按提示输入问题，`/exit` 退出。
+
